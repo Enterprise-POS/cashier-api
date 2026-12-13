@@ -225,7 +225,10 @@ func (service *OrderItemServiceImpl) Transactions(params *repository.CreateTrans
 			}
 			voucherDiscount += currentVoucherDiscount
 			if eligible {
-				voucherUsages = append(voucherUsages, &model.VoucherUsage{VoucherId: voucherId})
+				voucherUsages = append(voucherUsages, &model.VoucherUsage{
+					VoucherId:    voucherId,
+					CodeSnapshot: strings.TrimSpace(voucherCode),
+				})
 			}
 		}
 	}
@@ -287,6 +290,7 @@ func (service *OrderItemServiceImpl) Transactions(params *repository.CreateTrans
 		return nil, fmt.Errorf("Failed to create transaction: %w", err)
 	}
 
+	// Because the order_item id will not available until the transaction return properly
 	if len(voucherUsages) > 0 {
 		for _, voucherUsage := range voucherUsages {
 			voucherUsage.OrderItemId = transactionDataReturn.CreatedOrderItemId

@@ -438,7 +438,9 @@ func TestOrderItemServiceImpl(t *testing.T) {
 			voucherUsageRepository.Mock.On("CreateVoucherUsages", mock.MatchedBy(func(usages []*model.VoucherUsage) bool {
 				return len(usages) == 2 &&
 					usages[0].VoucherId == 1 && usages[0].OrderItemId == 1 &&
-					usages[1].VoucherId == 2 && usages[1].OrderItemId == 1
+					usages[0].CodeSnapshot == "FIRST" &&
+					usages[1].VoucherId == 2 && usages[1].OrderItemId == 1 &&
+					usages[1].CodeSnapshot == "SECOND"
 			})).Return(nil)
 
 			transactionDataReturn, err := orderItemService.Transactions(params, cashServerKey)
@@ -480,11 +482,11 @@ func TestOrderItemServiceImpl(t *testing.T) {
 			params.Items[0].BasePriceSnapshot = 5_000
 			params.Items[0].TotalAmount = 10_000
 			params.TotalQuantity = 2
-			params.ApplyVouchers = []string{"COMBO"}
+			params.ApplyVouchers = []string{" COMBO "}
 			params.TotalAmount = 9_900
 			params.DiscountAmount = 100
 
-			voucherService.Mock.On("PreviewVoucherForPurchasedItems", TENANT_ID, "COMBO", mock.MatchedBy(func(items []*model.PurchasedItem) bool {
+			voucherService.Mock.On("PreviewVoucherForPurchasedItems", TENANT_ID, " COMBO ", mock.MatchedBy(func(items []*model.PurchasedItem) bool {
 				return len(items) == 1 &&
 					items[0].ItemId == 1 &&
 					items[0].Quantity == 2 &&
@@ -495,7 +497,10 @@ func TestOrderItemServiceImpl(t *testing.T) {
 				return params.TotalQuantity == 2 && params.TotalAmount == 9_900 && params.DiscountAmount == 100
 			})).Return(&repository.TransactionDataReturn{CreatedOrderItemId: 1}, nil)
 			voucherUsageRepository.Mock.On("CreateVoucherUsages", mock.MatchedBy(func(usages []*model.VoucherUsage) bool {
-				return len(usages) == 1 && usages[0].VoucherId == 1 && usages[0].OrderItemId == 1
+				return len(usages) == 1 &&
+					usages[0].VoucherId == 1 &&
+					usages[0].OrderItemId == 1 &&
+					usages[0].CodeSnapshot == "COMBO"
 			})).Return(nil)
 
 			created, err := orderItemService.Transactions(params, cashServerKey)
