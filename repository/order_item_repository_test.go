@@ -500,8 +500,8 @@ func TestOrderItemRepository(t *testing.T) {
 			require.NoError(t, err)
 
 			usages := []model.VoucherUsage{
-				{VoucherId: voucher.Id, OrderItemId: orderItem.Id},
-				{VoucherId: voucher.Id, OrderItemId: orderItem.Id},
+				{VoucherId: voucher.Id, OrderItemId: orderItem.Id, CodeSnapshot: voucher.Code},
+				{VoucherId: voucher.Id, OrderItemId: orderItem.Id, CodeSnapshot: voucher.Code},
 			}
 			require.NoError(t, tx.Create(&usages).Error)
 
